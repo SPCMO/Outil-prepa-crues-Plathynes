@@ -375,7 +375,7 @@ def importer_evenement(nom_evt, ep_key, grd_src_dir, q_src, hu_src,
                        projet_root, prj_path, nom_station, x, y, log_fn=None,
                        pdt_forcage="00:15", pdt_calcul="00:15",
                        pdt_sorties="00:15", pdt_bilans="00:15",
-                       bassin="Sals"):
+                       bassin=""):
     """Importe un épisode comme évènement de calage Plathynes.
 
     Paramètres
@@ -427,7 +427,9 @@ def importer_evenement(nom_evt, ep_key, grd_src_dir, q_src, hu_src,
         log(f"  → HU copié → DATA/HU/HU-Ep_{ep_key}.csv")
 
     # ── 4. Créer dossier <bassin>/Ev_<NOM_EVT>/ ─────────────────────────────
-    bassin_nom = bassin if bassin else "Sals"
+    if not bassin:
+        raise ValueError("Le nom du bassin est vide — vérifiez le champ 'Bassin:' dans le .prj")
+    bassin_nom = bassin
     sals_dir = os.path.join(projet_root, bassin_nom, f"Ev_{nom_evt}")
     os.makedirs(sals_dir, exist_ok=True)
     log(f"  → Dossier créé : {bassin_nom}/Ev_{nom_evt}/")

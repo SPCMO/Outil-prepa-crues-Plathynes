@@ -8,7 +8,7 @@ import urllib.parse
 import requests
 
 
-def run_diagnostics(wsdl_url, idcontact, motdepasse, log):
+def run_diagnostics(wsdl_url, idcontact, motdepasse, log, code_site=""):
     """Lance une série de tests PHyC et écrit les résultats via log(str).
 
     Tests effectués :
@@ -164,7 +164,8 @@ def run_diagnostics(wsdl_url, idcontact, motdepasse, log):
     if idsession and wsdl_url:
         # On tente avec le code site (Y+7) dérivé de l'URL ou on utilise un exemple connu
         # On dump le XML brut pour analyser la structure de réponse
-        code_test = "Y0274010"  # Le Boulou — site de test connu
+        # Utilise le code site de la config (8 premiers caractères) ou un site connu par défaut
+        code_test = (code_site[:8] if code_site else "") or "Y0274010"
         log(f"\n[ TEST 7 ] Recuperation libelle site via SiteHydroPublicationPort...")
         log(f"  Code site teste : {code_test}")
 

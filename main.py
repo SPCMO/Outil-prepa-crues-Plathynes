@@ -3172,7 +3172,7 @@ class App(tk.Tk):
         info = lire_info_projet(prj_path)
         nom_station = info.get("station", "") or \
                       self.config_data.get("station", {}).get("nom_station", "station")
-        bassin = info.get("bassin", "") or "Sals"
+        bassin = info.get("bassin", "") or ""
         x = info.get("station_x", 0.0)
         y = info.get("station_y", 0.0)
 
@@ -4251,7 +4251,8 @@ class App(tk.Tk):
                 log_box.config(state=tk.DISABLED)])
 
         def worker():
-            run_diagnostics(url, idcontact, motdepasse, log)
+            cs = self.config_data.get("station", {}).get("code_site", "")
+            run_diagnostics(url, idcontact, motdepasse, log, code_site=cs)
             self.after(0, lambda: btn.config(state=tk.NORMAL))
 
         threading.Thread(target=worker, daemon=True).start()
