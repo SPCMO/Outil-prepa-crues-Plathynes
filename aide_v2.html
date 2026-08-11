@@ -1914,6 +1914,19 @@ MARGE_M = 5000   # ← marge en mètres autour de chaque bassin (défaut : 5 km)
     <strong>Import idempotent — plus de doublons dans le .prj</strong>
     <p>Ré-importer un épisode déjà présent dans le <code>.prj</code> ajoutait une seconde ligne <code>Evenement:</code> et incrémentait incorrectement le compteur <code>Number of events</code>. <code>_maj_prj()</code> vérifie maintenant si l'évènement est déjà enregistré avant d'écrire — si c'est le cas, la fonction log et retourne sans modifier le fichier.</p>
   </div>
+
+  <div class="change-entry">
+    <span class="change-tag ct-fix">Correction</span>
+    <strong>Accents et espaces dans les noms de station — crash Plathynes au clic sur un évènement</strong>
+    <p>Lorsque le nom de station configuré (ou le libellé récupéré depuis PHyC) contenait des accents ou des espaces (ex. <em>"Le Tech à Argelès-sur-Mer et à Palau-del-Vidre"</em>), ces caractères se retrouvaient dans les noms de dossiers d'extraction (<code>Pluies/Pluie-Ep_…/</code>, <code>Debits/Q-Ep_…</code>) et dans la ligne <code>Repertoire des donnees:</code> du fichier <code>.mrr</code> généré. Plathynes ne gère pas les accents dans les chemins des fichiers de données et plantait silencieusement dès qu'on cliquait sur l'évènement importé (<code>IndexError: list index out of range</code> dans <code>updateHyetograph</code>).</p>
+    <p><strong>Correction :</strong> la fonction <code>sanitize_nom()</code> (module <code>utils.py</code>) est désormais appliquée au nom de station avant tout usage dans les chemins de fichiers. Elle supprime les diacritiques (accents) et remplace les caractères non alphanumériques par des underscores — par exemple&nbsp;:</p>
+    <pre style="margin:6px 0 6px 16px;font-size:0.85em">"Le Tech à Argelès-sur-Mer - Pont d'Elne"
+→ "Le_Tech_a_Argeles-sur-Mer_-_Pont_d_Elne"</pre>
+    <p>L'ordre de préférence du libellé lu depuis PHyC a également été mis à jour : <code>LbUsuelStationHydro</code> &gt; <code>LbStationHydro</code> &gt; <code>LbUsuelSiteHydro</code> &gt; <code>LbSiteHydro</code> (nom de station spécifique et le plus court en priorité).</p>
+    <div class="note note-warn" style="margin-top:8px">
+      <strong>Données extraites avant cette correction :</strong> les dossiers existants conservent leurs noms avec accents et ne sont pas renommés automatiquement. Il faut <strong>re-extraire</strong> les épisodes concernés pour obtenir des noms propres, puis <strong>re-importer</strong> dans Plathynes.
+    </div>
+  </div>
 </div>
 
 <script>
