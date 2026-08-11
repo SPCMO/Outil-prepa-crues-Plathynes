@@ -581,12 +581,22 @@
         <li>Le nom du bassin (<code>Bassin:</code> lu dans le .prj)</li>
         <li>Le nombre et les noms des épisodes déjà présents dans le projet</li>
       </ul>
-      <p>Le bouton <strong>↺</strong> (section Dossiers) déclenche le même scan que <em>↻ Rafraîchir la liste</em> de l'onglet Visualisation (<code>_refresh_visu_list</code>), puis met à jour la liste Import Plathynes. La liste Import Plathynes réutilise directement <code>_visu_episodes</code> — aucun scan indépendant.</p>
+      <p>Le bouton <strong>↺</strong> (section Dossiers) rescanne les dossiers sources et met à jour la liste des crues disponibles. Si les champs <em>Pluies (GRD)</em> et <em>Débits</em> ont été modifiés, le scan utilise directement ces dossiers (cas stand-alone). Sinon, il réutilise la liste construite par l'onglet Visualisation.</p>
 
       <h3>Section "Dossiers"</h3>
       <p>Deux sous-sections dans un même bandeau :</p>
       <ul>
-        <li><strong>Sources :</strong> dossier contenant les fichiers <strong>Pluies</strong> extraits (ex. <code>sorties/Sals/Pluies/</code>) et dossier contenant les fichiers <strong>Débits</strong> extraits (ex. <code>sorties/Sals/Debits/</code> et <code>sorties/Sals/HU/</code>). Ces champs sont pré-remplis depuis le dossier de sortie local si la configuration est renseignée.</li>
+        <li>
+          <strong>Sources — Pluies (GRD) et Débits :</strong> ces deux champs indiquent où l'outil doit chercher les données extraites lors de la préparation de l'import.
+          <ul style="margin-top:6px">
+            <li><strong>Pluies (GRD)</strong> → dossier <code>{sorties}/{station}/Pluies/</code>, qui contient les sous-dossiers <code>AntJ1-Ep_*/</code> (ou <code>AntJ1-Liq-Ep_*/</code>) avec les fichiers <code>.grd</code> de pluie spatialisée.</li>
+            <li><strong>Débits</strong> → dossier <code>{sorties}/{station}/Debits/</code>, qui contient les fichiers <code>Q-Ep_*.txt</code> (ou <code>H-Ep_*.txt</code>). Le dossier <code>HU/</code> (humidité des sols) est déduit automatiquement comme frère du dossier Débits.</li>
+          </ul>
+          <p style="margin-top:6px">Ces champs sont <strong>pré-remplis automatiquement</strong> depuis le dossier de sortie configuré dans l'onglet Configuration — il n'est pas nécessaire de les modifier dans l'usage courant. Ils sont mémorisés dans <code>config.json</code>.</p>
+          <div class="note note-info" style="margin-top:6px">
+            <strong>Cas stand-alone (données sur un disque différent) :</strong> si vos extractions sont sur un autre disque que celui où OPALE est installé (ex. données sur <code>C:\</code>, outil lancé depuis le réseau), pointez <em>Pluies (GRD)</em> vers <code>C:\…\Pluies\</code> et <em>Débits</em> vers <code>C:\…\Debits\</code>, puis cliquez ↺. La liste des crues se met alors à jour depuis vos données locales.
+          </div>
+        </li>
         <li><strong>Antilope (pluies à exporter) :</strong> radio mutuellement exclusif — <em>Pluie totale</em> (défaut, dossiers <code>AntJ1-Ep_*</code>) ou <em>Pluie liquide</em> (dossiers <code>AntJ1-Liq-Ep_*</code>, disponibles si l'extraction a été lancée avec l'option "Pluie totale + pluie liquide"). Ce choix détermine quelle série de fichiers <code>.grd</code> sera copiée dans le projet Plathynes lors de l'import.</li>
         <li><strong>Plathynes :</strong> répertoire d'installation de Plathynes (ex. <code>C:\plathynes_v1.10.2</code>). Utilisé pour trouver <code>plathynes.bat</code> et pour accéder à l'aide en ligne.</li>
       </ul>
@@ -618,7 +628,8 @@
         <li><strong>.mrr</strong> — liste des fichiers GRD de pluies observées</li>
         <li><strong>.mqo</strong> — fichier de débits observés (format Plathynes)</li>
       </ol>
-      <p>Le projet <code>.prj</code> est mis à jour (nombre d'événements + ligne <code>Evenement:</code>).</p>
+      <p>Les fichiers <code>.evt</code>, <code>.mrr</code> et <code>.mqo</code> sont créés dans <code>{projet_root}/{bassin}/Ev_{NOM_EVT}/</code>, où <code>{bassin}</code> est lu automatiquement depuis la ligne <code>Bassin:</code> du fichier <code>.prj</code>. Les données sont copiées dans <code>{projet_root}/DATA/P/</code> (GRD), <code>DATA/Q/</code> (débits) et <code>DATA/HU/</code> (humidité).</p>
+      <p>Le projet <code>.prj</code> est mis à jour (nombre d'événements + ligne <code>Evenement:</code>). L'opération est <strong>idempotente</strong> : si un épisode est déjà enregistré dans le <code>.prj</code>, aucun doublon n'est créé.</p>
 
       <p>Deux options sont disponibles à droite du bouton d'import (cochées par défaut, mémorisées dans <code>config.json</code>) :</p>
       <ul>
@@ -1879,14 +1890,29 @@ MARGE_M = 5000   # ← marge en mètres autour de chaque bassin (défaut : 5 km)
     <p>Cliquer sur l'onglet <span class="badge" style="background:#1A5276;color:#fff">Caractérisation crues</span> déclenche automatiquement un calcul équivalent au bouton <em>"↻ Calculer / Rafraîchir"</em>. Les graphiques et statistiques sont donc toujours à jour sans action manuelle supplémentaire.</p>
   </div>
 
-  <h2>Correction Import Plathynes — champs Pluies/Débits ignorés — août 2026</h2>
+  <h2>Corrections Import Plathynes — août 2026</h2>
 
   <div class="change-entry">
     <span class="change-tag ct-fix">Correction</span>
-    <strong>Les chemins renseignés dans la section "Dossiers" sont désormais effectivement utilisés</strong>
-    <p>Les champs <em>Pluies (GRD)</em> et <em>Débits</em> de la section Dossiers (onglet Import Plathynes) étaient sauvegardés et restaurés correctement, mais <code>_plath_refresh()</code> les ignorait complètement : il recalculait toujours les chemins depuis <code>_get_out_dirs()</code> (dossier de sortie de la config) et puisait la liste des crues depuis <code>_visu_episodes</code> (construit sur ce même chemin). Conséquence : un utilisateur en mode <strong>stand-alone</strong> ayant ses extractions sur un disque différent de la config (ex. données sur <code>C:\</code>, projet Plathynes sur <code>D:\</code>) voyait la liste des crues vide même après avoir renseigné les bons dossiers.</p>
-    <p><strong>Correction :</strong> <code>_plath_refresh()</code> compare maintenant les champs UI avec les chemins auto. S'ils diffèrent, il appelle directement <code>build_episode_list()</code> sur les dossiers renseignés — les sous-dossiers <code>HU/</code> et <code>Pluies temps moy BV pour graph/</code> étant dérivés automatiquement comme frères du dossier Débits/Pluies. Dans le cas courant (même machine, même dossier que la config), le comportement est inchangé.</p>
-    <p><strong>Mode d'emploi stand-alone :</strong> dans l'onglet Import Plathynes, section Dossiers, pointer <em>Pluies (GRD)</em> vers <code>{sorties}/{station}/Pluies/</code> et <em>Débits</em> vers <code>{sorties}/{station}/Debits/</code> sur le disque local, puis cliquer ↺. Les crues extraites apparaissent alors dans la liste.</p>
+    <strong>Champs Pluies (GRD) / Débits effectivement utilisés pour la liste des crues</strong>
+    <p>Les champs <em>Pluies (GRD)</em> et <em>Débits</em> de la section Dossiers étaient sauvegardés et restaurés correctement, mais <code>_plath_refresh()</code> les ignorait : il recalculait toujours les chemins depuis <code>_get_out_dirs()</code> (dossier de sortie de la config). Un utilisateur en mode <strong>stand-alone</strong> ayant ses extractions sur un autre disque voyait la liste des crues vide même après avoir renseigné les bons dossiers.</p>
+    <p><strong>Correction :</strong> <code>_plath_refresh()</code> compare les champs UI avec les chemins auto. S'ils diffèrent, il scanne directement ces dossiers (<code>build_episode_list()</code>) ; les sous-dossiers <code>HU/</code> et <code>Pluies temps moy BV/</code> sont déduits automatiquement. Dans le cas courant, le comportement est inchangé.</p>
+  </div>
+
+  <div class="change-entry">
+    <span class="change-tag ct-fix">Correction</span>
+    <strong>Fichiers .evt créés dans le bon dossier bassin (au lieu de "Sals" hardcodé)</strong>
+    <p>Le dossier de destination des fichiers <code>.evt</code>, <code>.mrr</code> et <code>.mqo</code> était hardcodé à <code>Sals/</code> dans <code>importer_evenement()</code>, quelle que soit la valeur de <code>Bassin:</code> dans le <code>.prj</code>. Plathynes cherche les évènements dans <code>{bassin}/Ev_*/</code> (ex. <code>Tech/</code>, <code>Orb/</code>…) et signalait donc "fichier EVT manquant" pour tous les épisodes importés.</p>
+    <p><strong>Correction :</strong> le nom du bassin est désormais lu depuis le <code>.prj</code> (<code>lire_info_projet()</code>) et transmis à <code>importer_evenement()</code> qui l'utilise pour construire le chemin de destination. <code>Sals</code> reste la valeur de repli si le champ <code>Bassin:</code> est absent.</p>
+    <div class="note note-warn" style="margin-top:8px">
+      <strong>Projets importés avant cette correction :</strong> les fichiers ont été placés dans <code>Sals/Ev_*/</code>. Il faut soit supprimer ce dossier et re-lancer l'import avec la nouvelle version, soit déplacer manuellement les sous-dossiers <code>Ev_*/</code> de <code>Sals/</code> vers le bon dossier bassin dans le projet Plathynes.
+    </div>
+  </div>
+
+  <div class="change-entry">
+    <span class="change-tag ct-fix">Correction</span>
+    <strong>Import idempotent — plus de doublons dans le .prj</strong>
+    <p>Ré-importer un épisode déjà présent dans le <code>.prj</code> ajoutait une seconde ligne <code>Evenement:</code> et incrémentait incorrectement le compteur <code>Number of events</code>. <code>_maj_prj()</code> vérifie maintenant si l'évènement est déjà enregistré avant d'écrire — si c'est le cas, la fonction log et retourne sans modifier le fichier.</p>
   </div>
 </div>
 
