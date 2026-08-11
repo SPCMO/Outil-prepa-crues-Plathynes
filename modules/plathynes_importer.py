@@ -329,7 +329,7 @@ def _generer_mqo(nom_evt, q_src, mqo_path, nom_station, x, y, log_fn):
 
 
 def _maj_prj(prj_path, nom_evt, log_fn):
-    """Met à jour le fichier .prj en ajoutant le nouvel évènement."""
+    """Met à jour le fichier .prj en ajoutant le nouvel évènement (idempotent)."""
     with open(prj_path, encoding="utf-8", errors="replace") as fh:
         lines = fh.readlines()
 
@@ -344,6 +344,11 @@ def _maj_prj(prj_path, nom_evt, log_fn):
             idx_nb_evt = i
         elif stripped.startswith("Evenement:"):
             idx_last_evt = i
+            # Déjà présent → ne pas créer de doublon
+            parts = stripped.split()
+            if len(parts) >= 2 and parts[1] == nom_evt:
+                log_fn(f"  → .prj : {nom_evt} déjà enregistré, pas de doublon")
+                return
 
     if idx_nb_evt is None:
         raise ValueError(f"Ligne 'Number of events' introuvable dans {prj_path}")
@@ -369,7 +374,8 @@ def _maj_prj(prj_path, nom_evt, log_fn):
 def importer_evenement(nom_evt, ep_key, grd_src_dir, q_src, hu_src,
                        projet_root, prj_path, nom_station, x, y, log_fn=None,
                        pdt_forcage="00:15", pdt_calcul="00:15",
-                       pdt_sorties="00:15", pdt_bilans="00:15"):
+                       pdt_sorties="00:15", pdt_bilans="00:15",
+                       bassin="Sals"):
     """Importe un épisode comme évènement de calage Plathynes.
 
     Paramètres
@@ -379,11 +385,12 @@ def importer_evenement(nom_evt, ep_key, grd_src_dir, q_src, hu_src,
     grd_src_dir  : dossier GRD source (Pluies/AntJ1-Ep_<key>/) ou None
     q_src        : fichier Q source (Debits/Q-Ep_<key>.txt)
     hu_src       : fichier HU source ou None
-    projet_root  : racine du projet Plathynes (dossier contenant DATA/ et Sals/)
+    projet_root  : racine du projet Plathynes (dossier contenant DATA/ et <bassin>/)
     prj_path     : chemin vers le .prj
     nom_station  : nom de la station (ex: "Cassaignes")
     x, y         : coordonnées Lambert-93 de la station
     log_fn       : callable(str) pour le journal
+    bassin       : nom du bassin Plathynes (lu depuis Bassin: dans le .prj)
     """
     log = log_fn or (lambda s, tag=None: None)
 
@@ -419,10 +426,11 @@ def importer_evenement(nom_evt, ep_key, grd_src_dir, q_src, hu_src,
         shutil.copy2(hu_src, hu_dest)
         log(f"  → HU copié → DATA/HU/HU-Ep_{ep_key}.csv")
 
-    # ── 4. Créer dossier Sals/Ev_<NOM_EVT>/ ────────────────────────────────
-    sals_dir = os.path.join(projet_root, "Sals", f"Ev_{nom_evt}")
+    # ── 4. Créer dossier <bassin>/Ev_<NOM_EVT>/ ─────────────────────────────
+    bassin_nom = bassin if bassin else "Sals"
+    sals_dir = os.path.join(projet_root, bassin_nom, f"Ev_{nom_evt}")
     os.makedirs(sals_dir, exist_ok=True)
-    log(f"  → Dossier créé : Sals/Ev_{nom_evt}/")
+    log(f"  → Dossier créé : {bassin_nom}/Ev_{nom_evt}/")
 
     # ── 5. Générer .evt (fichier principal lu par Plathynes au chargement) ──
     evt_path = os.path.join(sals_dir, f"{nom_evt}.evt")

@@ -3172,6 +3172,7 @@ class App(tk.Tk):
         info = lire_info_projet(prj_path)
         nom_station = info.get("station", "") or \
                       self.config_data.get("station", {}).get("nom_station", "station")
+        bassin = info.get("bassin", "") or "Sals"
         x = info.get("station_x", 0.0)
         y = info.get("station_y", 0.0)
 
@@ -3221,6 +3222,7 @@ class App(tk.Tk):
                         pdt_calcul=pdt_calcul,
                         pdt_sorties=pdt_sorties,
                         pdt_bilans=pdt_bilans,
+                        bassin=bassin,
                     )
                     _log_safe(f"  [OK] {nom_evt} importé avec succès.", "ok")
                     nb_ok += 1
