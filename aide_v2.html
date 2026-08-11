@@ -170,9 +170,13 @@
     <div class="step-num">2</div>
     <div class="step-content">
       <h3>Double-cliquez sur <code>Test_pr_install.bat</code></h3>
-      <p>Une fenêtre de commande s'ouvre et le script enchaîne automatiquement quatre vérifications :</p>
+      <p><strong>Prérequis Python :</strong> <strong>Python 3.13 ou supérieur est requis.</strong>
+      tkinter (l'interface graphique) est fourni par défaut avec Python 3.13 sous Windows ; il peut être absent ou difficile à installer sur les versions antérieures (3.10, 3.11, 3.12).<br>
+      Téléchargez Python 3.13 : <a href="https://www.python.org/downloads/" target="_blank" style="color:#2E86C1">https://www.python.org/downloads/</a></p>
+      <p>Au lancement, le script <strong>détecte automatiquement toutes les versions Python présentes sur votre poste</strong> via le Python Launcher (<code>py -0</code>), les affiche avec un numéro et vous demande laquelle utiliser. Ce choix est mémorisé dans <code>python_exe.txt</code> — <code>Lancer_OPALE.bat</code> utilisera automatiquement ce même interpréteur.</p>
+      <p>Ensuite le script enchaîne les vérifications :</p>
       <ol>
-        <li><strong>Version Python</strong> — vérifie que Python 3.9 à 3.13 est installé et accessible dans le PATH. Les versions antérieures sont bloquées ; les versions supérieures à 3.13 déclenchent un avertissement (non testées) mais ne bloquent pas.</li>
+        <li><strong>Version Python</strong> — vérifie que Python 3.13 ou supérieur est sélectionné. Les versions antérieures sont bloquées (tkinter absent sous Windows).</li>
         <li><strong>Packages requis</strong> — contrôle la présence et la version minimale de chaque dépendance :
           <table style="margin-top:8px">
             <tr><th>Package</th><th>Version min.</th><th>Rôle</th></tr>

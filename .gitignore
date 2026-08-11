@@ -26,4 +26,8 @@ test_phyc.py
 test_pluie_bv.py
 test_pluie_panthere.py
 test_seuils.py
+test_station_nom.py
 Crues H-Q Cassaignes sup 1m20.csv
+
+# ── Choix Python local (machine-dépendant) ─────────────────────────────────
+python_exe.txt

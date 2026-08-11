@@ -19,7 +19,7 @@ if hasattr(sys.stdout, "buffer"):
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
 # ── Constantes ─────────────────────────────────────────────────────────────
-MIN_PYTHON = (3, 9)
+MIN_PYTHON = (3, 13)
 MAX_PYTHON = (3, 13, 99)  # 3.14 non validé (trop récent)
 
 # (nom_import, nom_pip, version_minimale_optionnelle)
@@ -61,6 +61,8 @@ def check_python():
 
     if (v.major, v.minor) < MIN_PYTHON:
         err(f"Python {vstr} trop ancien. Version minimale requise : {MIN_PYTHON[0]}.{MIN_PYTHON[1]}")
+        err("tkinter (interface graphique) peut etre absent sur les versions anterieures sous Windows.")
+        err("Installez Python 3.13 depuis https://www.python.org et relancez Test_pr_install.bat.")
         return False
     if (v.major, v.minor) > (MAX_PYTHON[0], MAX_PYTHON[1]):
         warn(f"Python {vstr} est plus récent que la version validée "
