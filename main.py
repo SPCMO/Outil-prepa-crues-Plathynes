@@ -2967,8 +2967,32 @@ class App(tk.Tk):
         # Plages de dates des évènements déjà dans le .prj (pour détection chevauchement)
         plages_existantes = lire_plages_evenements(prj_path, prj_info) if prj_info else []
 
-        # ── Utiliser directement la liste déjà construite par l'onglet Visualisation ──
-        _, _, pluies_dir, _ = self._get_out_dirs()
+        # ── Dossiers sources : champs UI > auto (_get_out_dirs) ─────────────
+        # Les champs var_plath_pluies_dir / var_plath_debits_dir sont pré-remplis
+        # avec les chemins auto si l'utilisateur ne les a pas modifiés.  Quand ils
+        # diffèrent (ex. stand-alone avec données sur C:\ et .prj sur D:\), on
+        # scanne directement ces dossiers au lieu de réutiliser _visu_episodes.
+        debits_dir_auto, hu_dir_auto, pluies_dir_auto, bv_dir_auto = self._get_out_dirs()
+        pluies_dir = self.var_plath_pluies_dir.get().strip() or pluies_dir_auto
+        debits_dir = self.var_plath_debits_dir.get().strip() or debits_dir_auto
+        # HU et BV se dérivent du parent si les dossiers manuels ont été renseignés
+        if debits_dir != debits_dir_auto:
+            hu_dir = os.path.join(os.path.dirname(debits_dir), "HU")
+        else:
+            hu_dir = hu_dir_auto
+        if pluies_dir != pluies_dir_auto:
+            bv_dir = os.path.join(os.path.dirname(pluies_dir),
+                                  "Pluies temps moy BV pour graph")
+        else:
+            bv_dir = bv_dir_auto
+
+        _dirs_auto = (pluies_dir == pluies_dir_auto and debits_dir == debits_dir_auto)
+        if _dirs_auto:
+            episodes_source = self._visu_episodes
+        else:
+            episodes_source = visu_logic.build_episode_list(
+                debits_dir, hu_dir, pluies_dir, bv_dir)
+
         _use_liq = getattr(self, "var_plath_ant_bande", None)
         _use_liq = _use_liq is not None and _use_liq.get() == 1
         _GRD_PREFIXES = ("Pluie-Ep_", "AntJ1-Liq-Ep_", "Pant-Ep_") if _use_liq \
@@ -2979,7 +3003,7 @@ class App(tk.Tk):
         self._plath_ep_data.clear()
         self._plath_ep_rows = []
 
-        for vep in sorted(self._visu_episodes, key=lambda e: e.get("_dt", datetime.min)):
+        for vep in sorted(episodes_source, key=lambda e: e.get("_dt", datetime.min)):
             ep_key = vep.get("_key", "")
             # Chercher le dossier GRD correspondant
             grd_dir = None
