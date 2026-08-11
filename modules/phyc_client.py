@@ -153,7 +153,8 @@ class PhycClient:
             if result and result.xmlprevcrues:
                 racine = ET.fromstring(result.xmlprevcrues)
                 libelle = None
-                for tag in ("LbUsuelSiteHydro", "LbSiteHydro", "LbStationHydro"):
+                for tag in ("LbUsuelStationHydro", "LbStationHydro",
+                            "LbUsuelSiteHydro", "LbSiteHydro"):
                     val = racine.findtext(f".//{tag}")
                     if val and val.strip():
                         libelle = val.strip()

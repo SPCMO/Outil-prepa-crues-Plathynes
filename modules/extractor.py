@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 
 from .bdimage_client import BdimageClient, BdimageError, calculer_pluie_bv_csv
 from .phyc_client import PhycClient, PhycAuthError
+from .utils import sanitize_nom
 
 
 class ExtractionError(Exception):
@@ -25,7 +26,7 @@ def run_extraction(config, episodes, options, log_fn, progress_fn=None, stop_fn=
     code_station = st.get("code_station", "")           # 10 car. Y+9 (pour H)
     code_site    = st.get("code_site", "") or code_station[:8] if code_station else ""  # 8 car. (pour Q/site)
     code_bnbv = st.get("code_bnbv", "")
-    nom_station = st.get("nom_station", "") or code_site
+    nom_station = sanitize_nom(st.get("nom_station", "") or code_site)
     ul = st.get("ul", "")
     lr = st.get("lr", "")
     base_out = config.get("output_dir", "./sorties")

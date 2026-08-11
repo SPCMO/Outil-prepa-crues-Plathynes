@@ -2,6 +2,22 @@
 """Utilitaires communs."""
 from datetime import datetime
 import csv
+import re
+import unicodedata
+
+
+def sanitize_nom(nom: str) -> str:
+    """Supprime les diacritiques et remplace les caractères non ASCII/alphanumériques
+    par '_', pour obtenir un nom utilisable dans des chemins de fichiers.
+
+    Exemple : "Le Tech à Argelès-sur-Mer - Pont d'Elne"
+              → "Le_Tech_a_Argeles-sur-Mer_-_Pont_d_Elne"
+    """
+    nfd = unicodedata.normalize("NFD", nom)
+    sans_accents = "".join(c for c in nfd if unicodedata.category(c) != "Mn")
+    safe = re.sub(r"[^A-Za-z0-9\-]", "_", sans_accents)
+    safe = re.sub(r"_+", "_", safe).strip("_")
+    return safe
 
 _FMT_DT = "%d/%m/%Y %H:%M"
 
