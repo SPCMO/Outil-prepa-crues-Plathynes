@@ -1878,6 +1878,16 @@ MARGE_M = 5000   # ← marge en mètres autour de chaque bassin (défaut : 5 km)
     <strong>Onglet Caractérisation crues — rafraîchissement automatique à l'ouverture</strong>
     <p>Cliquer sur l'onglet <span class="badge" style="background:#1A5276;color:#fff">Caractérisation crues</span> déclenche automatiquement un calcul équivalent au bouton <em>"↻ Calculer / Rafraîchir"</em>. Les graphiques et statistiques sont donc toujours à jour sans action manuelle supplémentaire.</p>
   </div>
+
+  <h2>Correction Import Plathynes — champs Pluies/Débits ignorés — août 2026</h2>
+
+  <div class="change-entry">
+    <span class="change-tag ct-fix">Correction</span>
+    <strong>Les chemins renseignés dans la section "Dossiers" sont désormais effectivement utilisés</strong>
+    <p>Les champs <em>Pluies (GRD)</em> et <em>Débits</em> de la section Dossiers (onglet Import Plathynes) étaient sauvegardés et restaurés correctement, mais <code>_plath_refresh()</code> les ignorait complètement : il recalculait toujours les chemins depuis <code>_get_out_dirs()</code> (dossier de sortie de la config) et puisait la liste des crues depuis <code>_visu_episodes</code> (construit sur ce même chemin). Conséquence : un utilisateur en mode <strong>stand-alone</strong> ayant ses extractions sur un disque différent de la config (ex. données sur <code>C:\</code>, projet Plathynes sur <code>D:\</code>) voyait la liste des crues vide même après avoir renseigné les bons dossiers.</p>
+    <p><strong>Correction :</strong> <code>_plath_refresh()</code> compare maintenant les champs UI avec les chemins auto. S'ils diffèrent, il appelle directement <code>build_episode_list()</code> sur les dossiers renseignés — les sous-dossiers <code>HU/</code> et <code>Pluies temps moy BV pour graph/</code> étant dérivés automatiquement comme frères du dossier Débits/Pluies. Dans le cas courant (même machine, même dossier que la config), le comportement est inchangé.</p>
+    <p><strong>Mode d'emploi stand-alone :</strong> dans l'onglet Import Plathynes, section Dossiers, pointer <em>Pluies (GRD)</em> vers <code>{sorties}/{station}/Pluies/</code> et <em>Débits</em> vers <code>{sorties}/{station}/Debits/</code> sur le disque local, puis cliquer ↺. Les crues extraites apparaissent alors dans la liste.</p>
+  </div>
 </div>
 
 <script>
