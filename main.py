@@ -4292,6 +4292,8 @@ class App(tk.Tk):
         self._set_phyc_status("Connexion à PHyC en cours...", ok=None)
         self.var_nom_station.set("")
         self.var_code_bnbv.set("")
+        self.var_ul.set("")
+        self.var_lr.set("")
         self.update_idletasks()
 
         def _worker():
