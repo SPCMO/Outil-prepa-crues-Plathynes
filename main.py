@@ -4462,6 +4462,23 @@ class App(tk.Tk):
                                    "Saisissez le code BNBV dans l'onglet Configuration.")
             return
 
+        ul = self.var_ul.get().strip()
+        lr = self.var_lr.get().strip()
+        _veut_pluies = self.var_pluies.get() or self.var_pluies_panthere.get()
+        if _veut_pluies and (not ul or not lr):
+            messagebox.showwarning(
+                "Bounding box manquante",
+                "Les champs UL et LR (bounding box) sont vides.\n\n"
+                "L'extraction des pluies spatialisées (Antilope / Panthère) "
+                "nécessite une bounding box pour délimiter la zone à extraire.\n\n"
+                "Renseignez UL et LR dans l'onglet Configuration :\n"
+                "• Si le code BNBV est reconnu, ils se remplissent automatiquement "
+                "après « Récup info PHyC ».\n"
+                "• Sinon, saisissez-les manuellement "
+                "(format : longitude,latitude en Lambert-93, ex : 600000,1800000)."
+            )
+            return
+
         options = {
             "pluies":           self.var_pluies.get(),
             "ant_bande":        self.var_ant_bande.get(),

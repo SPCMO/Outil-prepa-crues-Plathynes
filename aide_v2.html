@@ -385,8 +385,13 @@
     <li>Le <strong>code BNBV</strong> du bassin versant pour les pluies/HU (ex. <code>MO715</code>). <em>En PHyC v2.1, le code BNBV est récupéré et pré-chargé automatiquement lors du test de connexion</em> (bouton "Récup info PHyC") — il n'est généralement pas nécessaire de le saisir manuellement.</li>
   </ul>
   <div class="note note-ok">
-    <strong>La bounding box est précalculée — aucune saisie requise.</strong><br>
-    Le fichier <code>config/bbox_bnbv.json</code> contient déjà les coordonnées d'extraction (Lambert 93, marge de 5 km) pour l'ensemble des bassins versants du territoire <strong>SPCMO</strong>. Lorsque vous saisissez un code BNBV, la bounding box est chargée automatiquement. La marge de 5 km autour de chaque bassin garantit que les pixels de bordure BDImage sont inclus.
+    <strong>La bounding box est précalculée — aucune saisie requise pour le SPCMO.</strong><br>
+    Le fichier <code>config/bbox_bnbv.json</code> contient déjà les coordonnées d'extraction (Lambert 93, marge de 5 km) pour l'ensemble des bassins versants du territoire <strong>SPCMO</strong>. Lorsque le code BNBV est reconnu, UL et LR se remplissent automatiquement. La marge de 5 km autour de chaque bassin garantit que les pixels de bordure BDImage sont inclus.
+  </div>
+  <div class="note note-warn">
+    <strong>Bounding box vide = extraction de pluies bloquée.</strong><br>
+    Si le code BNBV n'est pas référencé dans <code>bbox_bnbv.json</code> (station hors territoire SPCMO, nouveau bassin…), les champs UL et LR restent vides après « Récup info PHyC ». Dans ce cas, l'outil affiche un message d'erreur si vous tentez de lancer une extraction Antilope ou Panthère sans avoir renseigné la bounding box.<br>
+    Renseignez UL et LR manuellement au format <code>longitude,latitude</code> en Lambert-93 (ex. <code>600000,1850000</code>), ou ajoutez ce bassin à <code>config/bbox_bnbv.json</code> (voir onglet <em>Nouveau territoire</em>).
   </div>
   <div class="note note-info">
     <strong>Modifier la marge de la bounding box :</strong> La marge par défaut est de <strong>5 000 m (5 km)</strong>. Pour l'ajuster, modifiez la constante <code>MARGE_M</code> dans <code>tools/gen_bbox_bnbv.py</code> (ex. <code>MARGE_M = 3000</code> pour 3 km), puis relancez le script pour régénérer <code>config/bbox_bnbv.json</code>.
@@ -398,7 +403,7 @@
     <div class="step-content">
       <h3>Onglet <span class="badge badge-config">Configuration</span></h3>
       <p><strong>Section Station hydrologique :</strong> saisissez le <strong>code station hydrométrie</strong> complet sans le préfixe (<code>Y</code> par défaut, voir onglet ⚙ Paramétrage) — 9 chiffres (ex. <code>027401001</code> pour Le Boulou, soit <code>Y027401001</code>). Le <em>code site</em> à 8 caractères (<code>Y0274010</code>) est dérivé automatiquement des 7 premiers chiffres et utilisé pour les requêtes débit Q. Saisissez également le code BNBV sans le préfixe (<code>MO</code> par défaut), et le nom de la station. La bounding box est chargée automatiquement à partir du code BNBV.</p>
-      <p><strong>Section PHyC :</strong> l'URL WSDL est pré-remplie avec la version 2.1 (<code>bdtrv21.wsdl</code>). Saisissez votre identifiant et mot de passe. Cliquez <em>"Récup info PHyC"</em> pour valider la connexion : le libellé de la station <strong>et le code BNBV</strong> sont récupérés automatiquement depuis PHyC v2.1 et pré-remplis (le BNBV n'est écrasé que s'il est vide). Si vous avez un ancien <code>config.json</code> avec l'URL <code>bdtr.wsdl</code> (v1.1 obsolète), elle est migrée automatiquement au démarrage.</p>
+      <p><strong>Section PHyC :</strong> l'URL WSDL est pré-remplie avec la version 2.1 (<code>bdtrv21.wsdl</code>). Saisissez votre identifiant et mot de passe. Cliquez <em>"Récup info PHyC"</em> pour valider la connexion : les champs libellé, BNBV, UL et LR sont <strong>purgés</strong> puis remplis depuis PHyC. Si le code BNBV retourné est présent dans <code>bbox_bnbv.json</code>, UL et LR sont renseignés automatiquement ; sinon ils restent vides et l'utilisateur doit les saisir manuellement avant toute extraction de pluies. Si vous avez un ancien <code>config.json</code> avec l'URL <code>bdtr.wsdl</code> (v1.1 obsolète), elle est migrée automatiquement au démarrage.</p>
       <p><strong>Section Seuils de vigilance :</strong> choisissez d'abord la <strong>grandeur</strong> (Q en m³/s ou H en m). Saisissez les 6 seuils (Jaune, Orange, Rouge et leurs zones de transition ZT) dans l'unité correspondante. Pour Q, la requête PHyC utilise le code site (8 car.) ; pour H, elle utilise le code station complet (10 car.). Récupérez-les automatiquement via <em>"Récupérer depuis PHyC"</em>, puis cliquez <em>"Appliquer"</em>. Les deux jeux de seuils (Q et H) sont stockés indépendamment dans la configuration.</p>
       <p>Cliquez <strong>"Enregistrer la configuration"</strong> pour sauvegarder.</p>
     </div>
