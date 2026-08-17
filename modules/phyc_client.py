@@ -107,6 +107,13 @@ class PhycClient:
                 motdepasse=str(motdepasse),
             )
             self._idsession = auth.idsession
+            if not self._idsession:
+                raise PhycAuthError(
+                    "PHyC n'a pas retourné de session valide — "
+                    "vérifiez vos identifiants (idcontact / mot de passe)."
+                )
+        except PhycAuthError:
+            raise
         except Exception as e:
             raise PhycAuthError(f"Authentification PHyC échouée : {e}")
 

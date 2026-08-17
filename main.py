@@ -24,7 +24,7 @@ from modules.plathynes_importer import (
 )
 
 from modules import visu_logic
-from modules.utils import read_csv_serie
+from modules.utils import read_csv_serie, sanitize_nom
 
 try:
     from matplotlib.figure import Figure
@@ -4192,9 +4192,11 @@ class App(tk.Tk):
         existe, sinon replie sur l'ancienne structure plate pour la rétro-compatibilité.
         """
         base = self.config_data.get("output_dir", "./sorties")
-        nom  = (self.config_data.get("station", {}).get("nom_station", "")
-                or self.config_data.get("station", {}).get("code_site", "")
-                or "station")
+        nom  = sanitize_nom(
+            self.config_data.get("station", {}).get("nom_station", "")
+            or self.config_data.get("station", {}).get("code_site", "")
+            or "station"
+        )
         new_debits = os.path.join(base, nom, "Debits")
         if os.path.isdir(new_debits):
             root = os.path.join(base, nom)
@@ -4288,6 +4290,8 @@ class App(tk.Tk):
             return
 
         self._set_phyc_status("Connexion à PHyC en cours...", ok=None)
+        self.var_nom_station.set("")
+        self.var_code_bnbv.set("")
         self.update_idletasks()
 
         def _worker():
