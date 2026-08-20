@@ -78,13 +78,27 @@ class PhycClient:
     def __init__(self, wsdl_url=WSDL_URL, timeout=60):
         self.wsdl_url = wsdl_url
         self.timeout = timeout
+        # ⚠️ Les variables d'environnement HTTPS_PROXY/HTTP_PROXY (réglées au niveau du
+        # compte Windows, invisibles ici — probablement héritées des réglages faits pour
+        # GMAO) forcent `requests` à passer par le proxy sortant RIE MÊME SANS AUCUN CODE
+        # QUI LE DEMANDE. Ce proxy sert à atteindre l'internet PUBLIC (pip, git) mais n'a
+        # pas de route vers PHyC (service RIE-interne) : ça provoque une erreur "502
+        # notresolvable" sur login()/get_libelle_et_bnbv()/get_seuils_vigilance(), y
+        # compris ici où aucun proxy n'est pourtant demandé explicitement. Diagnostiqué et
+        # corrigé sur GRP_2023-PRISME (voir Test_PHyC.py de cet outil), porté ici à
+        # l'identique : une session dédiée avec `trust_env=False` ignore ces variables
+        # d'environnement ambiantes, réutilisée pour TOUS les appels HTTP de ce client
+        # (zeep ET les appels POST bruts plus bas).
+        self._session = _requests.Session()
+        self._session.trust_env = False
         self._idsession = None
         self._client = None
         self._service_name = None
 
     def _make_client(self):
-        """Crée le client zeep avec le transport RIE."""
-        transport = _RieTransport(timeout=self.timeout)
+        """Crée le client zeep avec le transport RIE, sur la session dédiée (voir
+        __init__) qui ignore les variables d'environnement proxy ambiantes."""
+        transport = _RieTransport(timeout=self.timeout, session=self._session)
         settings = ZeepSettings(strict=False, xml_huge_tree=True)
         return ZeepClient(wsdl=self.wsdl_url, transport=transport, settings=settings)
 
@@ -235,7 +249,7 @@ class PhycClient:
             # Fallback : déduire l'endpoint depuis l'URL du WSDL
             endpoint = self.wsdl_url.rsplit("/", 1)[0] + "/"
 
-        resp = _requests.post(
+        resp = self._session.post(
             endpoint,
             data=soap_bytes,
             headers={
@@ -297,7 +311,7 @@ class PhycClient:
             raise Exception("Port SeuilHydroPublicationPort introuvable dans le WSDL.")
         endpoint = port.binding_options["address"]
 
-        resp = _requests.post(endpoint, data=soap_bytes,
+        resp = self._session.post(endpoint, data=soap_bytes,
                               headers={"Content-Type": "text/xml; charset=utf-8",
                                        "SOAPAction": '"publierSeuilHydro"'},
                               timeout=self.timeout)
