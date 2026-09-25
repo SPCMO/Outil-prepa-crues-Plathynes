@@ -88,6 +88,11 @@
   .ct-fix  { background: #FADBD8; color: #7B241C; }
   .ct-ux   { background: #EBF5FB; color: #2E86C1; }
   .ct-data { background: #FEF9E7; color: #9A7D0A; }
+  .tag-version {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    margin-right: 6px; vertical-align: middle; background: #DBEAFE; color: #1E40AF;
+    font-family: "Cascadia Code", Consolas, monospace;
+  }
 
   /* ── DETAIL TABLE ── */
   table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 13px; }
@@ -1376,6 +1381,15 @@ MARGE_M = 5000   # ← marge en mètres autour de chaque bassin (défaut : 5 km)
 <div id="tab-changelog" class="tab-panel">
   <h1>Historique des évolutions</h1>
   <p>Résumé chronologique des fonctionnalités développées lors des sessions de travail.</p>
+
+  <h2>Versions</h2>
+  <p>Le numéro de version figure dans le titre de la fenêtre. À chaque changement de comportement, une entrée est ajoutée ici, en tête (la plus récente d'abord). Au démarrage, un bandeau prévient si une version plus récente est déployée sur le réseau ; ce contrôle est informatif et ne bloque jamais l'outil.</p>
+
+  <div class="change-entry">
+    <span class="tag-version">v2.0</span><span class="change-tag ct-feat">Fonctionnalité</span>
+    <strong>Première version numérotée</strong>
+    <p>Numéro de version dans le titre de la fenêtre et vérification non bloquante au démarrage (fichier <code>VERSION.json</code> publié à côté de la copie réseau). Les sections thématiques ci-dessous décrivent l'historique antérieur, sans numéro de version.</p>
+  </div>
 
   <h2>Fondations — Interface et extraction de base</h2>
 

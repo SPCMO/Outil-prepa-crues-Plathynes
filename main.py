@@ -4,6 +4,7 @@
 import csv
 import logging
 import os
+import queue
 import sys
 import threading
 import tkinter as tk
@@ -25,6 +26,7 @@ from modules.plathynes_importer import (
 
 from modules import visu_logic
 from modules.utils import read_csv_serie, sanitize_nom
+from modules.verif_version import verifier_version_disponible
 
 try:
     from matplotlib.figure import Figure
@@ -46,6 +48,16 @@ except ImportError:
 
 
 TITRE = "OP₂ALE — Outil pour Plathynes de Préparation et d'Analyse pour le caLage d'Épisodes"
+
+# Numéro de version (MAJEUR.MINEUR) : à incrémenter avec une entrée en tête de l'onglet
+# « Historique des évolutions » d'aide_v2.html ET dans VERSION.json (voir Git-Claude IA/CLAUDE.md).
+# Comparé au démarrage au VERSION.json publié à côté de la copie réseau (voir modules/verif_version.py) :
+# purement informatif, jamais bloquant si le partage est inaccessible.
+VERSION = "2.0"
+VERSION_MANIFESTE_RESEAU = (
+    r"\\10.11.208.239\suivi\Pole_prevision\40_Modèles Opérationnels\20_Modeles_Plathynes"
+    r"\Stand alone - OPALE\OPALE v2\VERSION.json"
+)
 PDT_PLUIES_OPTIONS = {"15 minutes": 15, "30 minutes": 30, "1 heure": 60}
 PDT_DEBITS_OPTIONS = {"15 minutes": 15, "30 minutes": 30, "1 heure": 60}
 # PDT_HU est proposé directement dans _build_tab_extraction sous forme de liste
@@ -95,7 +107,7 @@ _C_HU       = "#C0392B"   # rouge HU
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title(TITRE)
+        self.title(f"{TITRE} — v{VERSION}")
         self.resizable(True, True)
         self.minsize(900, 700)
         _ico = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -121,6 +133,53 @@ class App(tk.Tk):
         self._init_styles()
         self._build_ui()
         self._load_config()
+        self._verifier_version_au_demarrage()
+
+    # -----------------------------------------------------------------------
+    # Vérification non bloquante de version (voir modules/verif_version.py)
+    # -----------------------------------------------------------------------
+
+    def _verifier_version_au_demarrage(self):
+        """Compare VERSION au VERSION.json publié sur le réseau. Lecture dans un thread
+        séparé (un partage lent ne doit jamais geler l'interface) ; le résultat revient
+        par une file interrogée depuis le thread Tk (tkinter n'est pas thread-safe).
+        Best-effort : aucune erreur n'est jamais affichée, le signal est informatif."""
+        file_resultat = queue.Queue()
+
+        def tache():
+            try:
+                file_resultat.put(verifier_version_disponible(VERSION, VERSION_MANIFESTE_RESEAU))
+            except Exception:
+                pass  # verifier_version_disponible ne lève jamais ; garde-fou ultime
+
+        threading.Thread(target=tache, daemon=True).start()
+        self._attendre_verif_version(file_resultat, 120)  # ~60 s au plus, puis on abandonne
+
+    def _attendre_verif_version(self, file_resultat, essais_restants):
+        try:
+            resultat = file_resultat.get_nowait()
+        except queue.Empty:
+            if essais_restants > 0:
+                self.after(500, self._attendre_verif_version, file_resultat, essais_restants - 1)
+            return
+        if resultat.nouvelle_version_disponible:
+            self._afficher_bandeau_version(resultat)
+
+    def _afficher_bandeau_version(self, resultat):
+        """Bandeau ocre au-dessus des onglets : « nouvelle version disponible »."""
+        fg, bg = _C["ocre"]
+        bandeau = tk.Frame(self, bg=bg, highlightbackground=fg, highlightthickness=1)
+        tk.Label(bandeau, bg=bg, fg=fg, font=("Segoe UI", 9, "bold"),
+                 text=f"Nouvelle version disponible : v{resultat.version_distante} "
+                      f"(vous avez v{VERSION}).").pack(side=tk.LEFT, padx=8, pady=4)
+        tk.Button(bandeau, text="Voir le détail", relief=tk.FLAT, bg=bg, fg=fg, cursor="hand2",
+                  command=lambda: messagebox.showinfo("Nouvelle version disponible",
+                                                      resultat.message, parent=self)
+                  ).pack(side=tk.LEFT)
+        tk.Button(bandeau, text="✕", relief=tk.FLAT, bg=bg, fg=fg, cursor="hand2",
+                  command=bandeau.destroy).pack(side=tk.RIGHT, padx=4)
+        bandeau.pack(fill=tk.X, padx=8, pady=(8, 0), before=self._notebook)
+        self._bandeau_version = bandeau
 
     # -----------------------------------------------------------------------
     # Construction de l'interface
