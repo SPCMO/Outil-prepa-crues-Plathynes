@@ -178,6 +178,7 @@
       <p><strong>Prérequis Python :</strong> <strong>Python 3.13 ou supérieur est requis.</strong>
       tkinter (l'interface graphique) est fourni par défaut avec Python 3.13 sous Windows ; il peut être absent ou difficile à installer sur les versions antérieures (3.10, 3.11, 3.12).<br>
       Téléchargez Python 3.13 : <a href="https://www.python.org/downloads/" target="_blank" style="color:#2E86C1">https://www.python.org/downloads/</a></p>
+      <p><strong>Postes gérés (WAPT, Microsoft Store) :</strong> le PATH contient souvent le <code>python.exe</code> de <strong>WAPT</strong> (interpréteur embarqué de l'outil de déploiement, sans tkinter) et l'alias du <strong>Microsoft Store</strong> (<code>WindowsApps</code>). Ce ne sont pas de vrais Python utilisables pour OPALE (symptôme : « No module named … » ou « EPyImportError »). <code>Test_pr_install.bat</code> et <code>Lancer_OPALE.bat</code> les <strong>ignorent</strong> : ils retiennent un vrai Python (lanceur <code>py</code>, sinon premier Python utilisable du PATH).</p>
       <p>Au lancement, le script <strong>détecte automatiquement toutes les versions Python présentes sur votre poste</strong> via le Python Launcher (<code>py -0</code>), les affiche avec un numéro et vous demande laquelle utiliser. Ce choix est mémorisé dans <code>python_exe.txt</code> — <code>Lancer_OPALE.bat</code> utilisera automatiquement ce même interpréteur.</p>
       <p>Ensuite le script enchaîne les vérifications :</p>
       <ol>
@@ -240,6 +241,7 @@
     <div class="step-content">
       <h3>Double-cliquez sur <code>Lancer_OPALE.bat</code></h3>
       <p>L'interface graphique s'ouvre. Configurez ensuite votre station dans l'onglet <span class="badge badge-config">Configuration</span> (voir le <strong>Tutoriel utilisateur</strong>).</p>
+      <p><code>Lancer_OPALE.bat</code> utilise le Python mémorisé dans <code>python_exe.txt</code> ; si ce fichier est absent, désigne WAPT ou le Microsoft Store, ou pointe sur un Python disparu, il cherche lui-même un vrai Python (lanceur <code>py</code> 3.13, puis PATH hors WAPT / Store, puis <code>py -3</code>) et le dit.</p>
       <p>En cas d'erreur au démarrage, le bat affiche un message vous invitant à relancer <code>Test_pr_install.bat</code> pour diagnostiquer.</p>
     </div>
   </div>
@@ -1384,6 +1386,12 @@ MARGE_M = 5000   # ← marge en mètres autour de chaque bassin (défaut : 5 km)
 
   <h2>Versions</h2>
   <p>Le numéro de version figure dans le titre de la fenêtre. À chaque changement de comportement, une entrée est ajoutée ici, en tête (la plus récente d'abord). Au démarrage, un bandeau prévient si une version plus récente est déployée sur le réseau ; ce contrôle est informatif et ne bloque jamais l'outil.</p>
+
+  <div class="change-entry">
+    <span class="tag-version">v2.1</span><span class="change-tag ct-fix">Correctif</span>
+    <strong>Python de WAPT et alias du Microsoft Store ignorés</strong>
+    <p>Sur les postes gérés, le premier <code>python</code> du PATH est souvent celui de <strong>WAPT</strong> (interpréteur embarqué, sans tkinter) ou l'alias du Microsoft Store : l'outil ne démarrait pas. <code>Test_pr_install.bat</code> les écarte (y compris s'ils sont saisis à la main ou déjà mémorisés), propose le premier Python utilisable à défaut du lanceur <code>py</code>, et mémorise le bon dans <code>python_exe.txt</code>. <code>Lancer_OPALE.bat</code> refuse un Python mémorisé qui serait l'un de ces deux (ou introuvable) et retombe sur un vrai Python. <code>Test_pr_install.py</code> signale aussi ces interpréteurs.</p>
+  </div>
 
   <div class="change-entry">
     <span class="tag-version">v2.0</span><span class="change-tag ct-feat">Fonctionnalité</span>

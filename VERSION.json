@@ -1,6 +1,7 @@
 {
-  "version": "2.0",
+  "version": "2.1",
   "changelog": [
+    {"version": "2.1", "resume": "Correctif : le python.exe de WAPT et l'alias du Microsoft Store (premiers du PATH sur les postes gérés) sont ignorés. Test_pr_install.bat mémorise un vrai Python dans python_exe.txt ; Lancer_OPALE.bat refuse un Python mémorisé invalide et cherche un vrai Python."},
     {"version": "2.0", "resume": "Première version numérotée d'OPALE v2 : numéro de version dans le titre de la fenêtre et vérification non bloquante au démarrage (bandeau si une version plus récente est déployée sur le réseau)."}
   ]
 }

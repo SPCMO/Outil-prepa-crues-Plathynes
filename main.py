@@ -53,7 +53,7 @@ TITRE = "OP₂ALE — Outil pour Plathynes de Préparation et d'Analyse pour le 
 # « Historique des évolutions » d'aide_v2.html ET dans VERSION.json (voir Git-Claude IA/CLAUDE.md).
 # Comparé au démarrage au VERSION.json publié à côté de la copie réseau (voir modules/verif_version.py) :
 # purement informatif, jamais bloquant si le partage est inaccessible.
-VERSION = "2.0"
+VERSION = "2.1"
 VERSION_MANIFESTE_RESEAU = (
     r"\\10.11.208.239\suivi\Pole_prevision\40_Modèles Opérationnels\20_Modeles_Plathynes"
     r"\Stand alone - OPALE\OPALE v2\VERSION.json"
