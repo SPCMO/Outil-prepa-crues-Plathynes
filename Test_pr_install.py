@@ -20,7 +20,7 @@ if hasattr(sys.stdout, "buffer"):
 
 # ── Constantes ─────────────────────────────────────────────────────────────
 MIN_PYTHON = (3, 13)
-MAX_PYTHON = (3, 13, 99)  # 3.14 non validé (trop récent)
+MAX_PYTHON = (3, 14, 99)  # 3.15 non validé (trop récent)
 
 # (nom_import, nom_pip, version_minimale_optionnelle)
 REQUIRED = [
@@ -76,7 +76,7 @@ def check_python():
     if (v.major, v.minor) > (MAX_PYTHON[0], MAX_PYTHON[1]):
         warn(f"Python {vstr} est plus récent que la version validée "
              f"({MAX_PYTHON[0]}.{MAX_PYTHON[1]}.x). L'outil devrait fonctionner "
-             f"mais n'a pas été testé sur cette version.")
+             f"mais n'a pas été testé sur cette version — signalez tout problème.")
         return True
     ok(f"Python {vstr} — compatible.")
     return True
@@ -134,6 +134,30 @@ def check_project_files():
 
 
 # ── 4. Détection du proxy ───────────────────────────────────────────────────
+_PROXY_RIE = "http://direct.proxy.i2:8080"
+
+
+def _tester_proxy(proxy_url, url_test="http://pypi.org", timeout=4):
+    """Retourne True si le proxy répond (connexion TCP établie)."""
+    try:
+        opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({"http": proxy_url, "https": proxy_url})
+        )
+        opener.open(url_test, timeout=timeout)
+        return True
+    except Exception:
+        # Toute réponse HTTP (même 40x) signifie que le proxy répond
+        # ; seul un timeout ou refus de connexion signifie qu'il est absent.
+        import socket
+        try:
+            host, port = proxy_url.split("//")[-1].split(":")
+            s = socket.create_connection((host, int(port)), timeout=timeout)
+            s.close()
+            return True
+        except Exception:
+            return False
+
+
 def detecter_proxy():
     """Retourne l'URL du proxy à utiliser, ou '' si aucun."""
     # 1. Variable d'environnement standard
@@ -150,6 +174,13 @@ def detecter_proxy():
                 return proxies[key]
     except Exception:
         pass
+
+    # 3. Sonde silencieuse : proxy RIE standard (réseau interministériel)
+    print("  Sondage du proxy RIE (direct.proxy.i2:8080)...", end=" ", flush=True)
+    if _tester_proxy(_PROXY_RIE):
+        print("joignable.")
+        return _PROXY_RIE
+    print("absent.")
 
     return ""
 

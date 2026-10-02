@@ -1388,6 +1388,12 @@ MARGE_M = 5000   # ← marge en mètres autour de chaque bassin (défaut : 5 km)
   <p>Le numéro de version figure dans le titre de la fenêtre. À chaque changement de comportement, une entrée est ajoutée ici, en tête (la plus récente d'abord). Au démarrage, un bandeau prévient si une version plus récente est déployée sur le réseau ; ce contrôle est informatif et ne bloque jamais l'outil.</p>
 
   <div class="change-entry">
+    <span class="tag-version">v2.2</span><span class="change-tag ct-fix">Correctif</span>
+    <strong>Python 3.14 validé — proxy RIE détecté automatiquement</strong>
+    <p>Python 3.14 est désormais accepté sans avertissement bloquant (MAX validé étendu à 3.14.x). La détection du proxy dans <code>Test_pr_install.py</code> sonde maintenant automatiquement <code>direct.proxy.i2:8080</code> (proxy RIE standard) si aucun proxy système n'est configuré, ce qui permet l'installation des packages pip sans saisie manuelle sur les postes du réseau interministériel.</p>
+  </div>
+
+  <div class="change-entry">
     <span class="tag-version">v2.1</span><span class="change-tag ct-fix">Correctif</span>
     <strong>Python de WAPT et alias du Microsoft Store ignorés</strong>
     <p>Sur les postes gérés, le premier <code>python</code> du PATH est souvent celui de <strong>WAPT</strong> (interpréteur embarqué, sans tkinter) ou l'alias du Microsoft Store : l'outil ne démarrait pas. <code>Test_pr_install.bat</code> les écarte (y compris s'ils sont saisis à la main ou déjà mémorisés), propose le premier Python utilisable à défaut du lanceur <code>py</code>, et mémorise le bon dans <code>python_exe.txt</code>. <code>Lancer_OPALE.bat</code> refuse un Python mémorisé qui serait l'un de ces deux (ou introuvable) et retombe sur un vrai Python. <code>Test_pr_install.py</code> signale aussi ces interpréteurs.</p>
