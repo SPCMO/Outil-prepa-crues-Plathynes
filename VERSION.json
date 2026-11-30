@@ -1,11 +1,12 @@
 {
-  "version": "2.5",
+  "version": "2.6",
   "changelog": [
+    {"version": "2.6", "resume": "Correctif brique Suggestions : CLI agent (3 arguments, pas 4) et rafraîchissement uniquement quand l'onglet est affiché."},
     {"version": "2.5", "resume": "Nouveauté : onglet Suggestion d'amélioration (dernier onglet) ; dépôt d'idées par initiales, stockage dossier partagé réseau, agent quotidien."},
     {"version": "2.4", "resume": "Correctif : dossier Hauteurs/ pour les extractions H (Debits/ pour Q) ; visualisation et analyse rétro-compatibles avec l'ancien format JJ_MM_AAAA."},
     {"version": "2.3", "resume": "Correctif : préfixe de date des fichiers extraits en AAAA_MM_JJ (tri naturel)."},
     {"version": "2.2", "resume": "Correctif : Python 3.14 validé (MAX étendu à 3.14.x). Proxy RIE (direct.proxy.i2:8080) sondé automatiquement dans Test_pr_install.py si aucun proxy système n'est détecté."},
-    {"version": "2.1", "resume": "Correctif : le python.exe de WAPT et l'alias du Microsoft Store (premiers du PATH sur les postes gérés) sont ignorés. Test_pr_install.bat mémorise un vrai Python dans python_exe.txt ; Lancer_OPALE.bat refuse un Python mémorisé invalide et cherche un vrai Python."},
-    {"version": "2.0", "resume": "Première version numérotée d'OPALE v2 : numéro de version dans le titre de la fenêtre et vérification non bloquante au démarrage (bandeau si une version plus récente est déployée sur le réseau)."}
+    {"version": "2.1", "resume": "Correctif : le python.exe de WAPT et l'alias du Microsoft Store (premiers du PATH sur les postes gérés) sont ignorés."},
+    {"version": "2.0", "resume": "Première version numérotée d'OPALE v2 : numéro de version dans le titre de la fenêtre et vérification non bloquante au démarrage."}
   ]
 }

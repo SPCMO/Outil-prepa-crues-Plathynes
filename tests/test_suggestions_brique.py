@@ -84,6 +84,22 @@ class TestStockage(unittest.TestCase):
         with open(traitees, encoding="utf-8") as fh:
             self.assertEqual(set(json.load(fh)["traitees"]), {a["id"], b["id"]})
 
+    def test_ligne_de_commande_agent(self):
+        """La CLI de l'agent : `nouvelles <dossier> <traitees.json>` (3 arguments) et `marquer <traitees.json> <id> <plan> oui|non` (4 arguments)."""
+        import contextlib
+        import io
+        traitees = os.path.join(self.tmp.name, "traitees.json")
+        s = sb.deposer(self.dossier, "ABC", "via la CLI")
+        sortie = io.StringIO()
+        with contextlib.redirect_stdout(sortie):
+            code = sb._main(["nouvelles", self.dossier, traitees])
+        self.assertEqual(code, 0)
+        self.assertEqual([x["id"] for x in json.loads(sortie.getvalue())["nouvelles"]], [s["id"]])
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(sb._main(["marquer", traitees, s["id"], "plans/p.md", "oui"]), 0)
+            self.assertEqual(sb._main(["nouvelles", self.dossier]), 2)             # arguments manquants : usage, code 2
+        self.assertEqual(sb.nouvelles(self.dossier, traitees), {"nouvelles": [], "mail_en_attente": []})
+
     def test_poste_administrateur(self):
         import socket
         self.assertTrue(sb.poste_administrateur([socket.gethostname().upper()]))

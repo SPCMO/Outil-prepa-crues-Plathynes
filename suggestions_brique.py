@@ -227,8 +227,10 @@ if tk is not None:
                 self.liste["values"] = []
 
         def _boucle(self):
+            """Relecture toutes les 60 s, SEULEMENT si l'onglet est affiché : un partage réseau lent ne fige pas l'application quand l'onglet est caché."""
             if self.winfo_exists():
-                self.rafraichir()
+                if self.winfo_ismapped():
+                    self.rafraichir()
                 self.after(60000, self._boucle)
 
         def _selection(self):
@@ -303,7 +305,7 @@ if tk is not None:
 
 
 def _main(argv):
-    if len(argv) == 4 and argv[0] == "nouvelles":
+    if len(argv) == 3 and argv[0] == "nouvelles":
         print(json.dumps(nouvelles(argv[1], argv[2]), ensure_ascii=False, indent=1))
         return 0
     if len(argv) == 5 and argv[0] == "marquer":

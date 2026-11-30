@@ -1401,6 +1401,12 @@ MARGE_M = 5000   # ← marge en mètres autour de chaque bassin (défaut : 5 km)
   <p>Le numéro de version figure dans le titre de la fenêtre. À chaque changement de comportement, une entrée est ajoutée ici, en tête (la plus récente d'abord). Au démarrage, un bandeau prévient si une version plus récente est déployée sur le réseau ; ce contrôle est informatif et ne bloque jamais l'outil.</p>
 
   <div class="change-entry">
+    <span class="tag-version">v2.6</span><span class="change-tag ct-fix">Correctif</span>
+    <strong>Correctif brique Suggestions : CLI agent et rafraîchissement réseau</strong>
+    <p>Correction d'un bug dans <code>suggestions_brique.py</code> : la commande <code>nouvelles</code> prenait 4 arguments au lieu de 3, ce qui faisait échouer l'agent quotidien (sortie code 2). L'onglet ne relit plus le dossier partagé toutes les 60 s que s'il est affiché (<code>winfo_ismapped</code>), pour éviter de figer l'application si le partage réseau est lent.</p>
+  </div>
+
+  <div class="change-entry">
     <span class="tag-version">v2.5</span><span class="change-tag ct-feat">Nouveauté</span>
     <strong>Onglet « Suggestion d'amélioration » (dernier onglet)</strong>
     <p>Chacun peut déposer une idée d'évolution (initiales obligatoires, texte libre). Les suggestions sont visibles de tous, stockées dans un dossier partagé réseau. Un agent quotidien prépare un plan (avantages / inconvénients / risques) et prévient par mail ; aucune modification sans approbation.</p>
