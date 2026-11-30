@@ -662,6 +662,19 @@
     </div>
   </div>
 
+  <div class="step">
+    <div class="step-num">8</div>
+    <div class="step-content">
+      <h3>Onglet <span class="badge" style="background:#7e57c2;color:#fff">Suggestion d'amélioration</span></h3>
+      <p>Le dernier onglet permet à chacun de proposer une évolution de l'outil : choisissez vos <strong>initiales</strong> dans la liste (obligatoire), saisissez votre idée (texte libre, 2 000 caractères maximum) puis cliquez <em>Déposer</em>.</p>
+      <ul>
+        <li>Toutes les suggestions — avec leur date, leurs initiales et leur statut — sont visibles de tous.</li>
+        <li>Seul le <strong>poste administrateur</strong> peut modifier un texte, supprimer une suggestion ou changer son statut (À l'étude, Planifiée, En cours, Réalisée, Refusée).</li>
+        <li>Un agent quotidien lit les nouvelles suggestions, prépare un <strong>plan détaillé</strong> (avantages, inconvénients, risques) et l'envoie par mail au responsable de l'outil. Rien n'est modifié sans approbation explicite.</li>
+      </ul>
+    </div>
+  </div>
+
   <h2>Conseils pratiques</h2>
   <ul>
     <li>Pour les stations sans seuils PHyC, saisissez les valeurs manuellement dans Configuration puis cliquez "Appliquer".</li>
@@ -717,7 +730,7 @@ MARGE_M = 5000   # ← marge en mètres autour de chaque bassin (défaut : 5 km)
 <!-- ═══════════════════════════════════════════════════════ ARCHITECTURE -->
 <div id="tab-archi" class="tab-panel">
   <h1>Architecture du code</h1>
-  <p>L'outil est une application Python/tkinter organisée en un point d'entrée (<code>main.py</code>) et plusieurs modules spécialisés.</p>
+  <p>L'outil est une application Python/tkinter organisée en un point d'entrée (<code>main.py</code>) et plusieurs modules spécialisés. Le dernier onglet utilise la brique commune <code>suggestions_brique.py</code> (stockage dossier partagé, un fichier JSON par suggestion, écriture atomique, aucun conflit entre postes). Le dossier partagé et les postes administrateurs sont déclarés dans <code>config.json</code>.</p>
 
   <h2>Vue d'ensemble</h2>
   <div class="flow">
@@ -1386,6 +1399,12 @@ MARGE_M = 5000   # ← marge en mètres autour de chaque bassin (défaut : 5 km)
 
   <h2>Versions</h2>
   <p>Le numéro de version figure dans le titre de la fenêtre. À chaque changement de comportement, une entrée est ajoutée ici, en tête (la plus récente d'abord). Au démarrage, un bandeau prévient si une version plus récente est déployée sur le réseau ; ce contrôle est informatif et ne bloque jamais l'outil.</p>
+
+  <div class="change-entry">
+    <span class="tag-version">v2.5</span><span class="change-tag ct-feat">Nouveauté</span>
+    <strong>Onglet « Suggestion d'amélioration » (dernier onglet)</strong>
+    <p>Chacun peut déposer une idée d'évolution (initiales obligatoires, texte libre). Les suggestions sont visibles de tous, stockées dans un dossier partagé réseau. Un agent quotidien prépare un plan (avantages / inconvénients / risques) et prévient par mail ; aucune modification sans approbation.</p>
+  </div>
 
   <div class="change-entry">
     <span class="tag-version">v2.4</span><span class="change-tag ct-fix">Correctif</span>

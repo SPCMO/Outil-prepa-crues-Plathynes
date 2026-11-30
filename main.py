@@ -53,7 +53,7 @@ TITRE = "OP₂ALE — Outil pour Plathynes de Préparation et d'Analyse pour le 
 # « Historique des évolutions » d'aide_v2.html ET dans VERSION.json (voir Git-Claude IA/CLAUDE.md).
 # Comparé au démarrage au VERSION.json publié à côté de la copie réseau (voir modules/verif_version.py) :
 # purement informatif, jamais bloquant si le partage est inaccessible.
-VERSION = "2.4"
+VERSION = "2.5"
 VERSION_MANIFESTE_RESEAU = (
     r"\\10.11.208.239\suivi\Pole_prevision\40_Modèles Opérationnels\20_Modeles_Plathynes"
     r"\Stand alone - OPALE\OPALE v2\VERSION.json"
@@ -4104,6 +4104,23 @@ class App(tk.Tk):
         self._refresh_config_ui()
         self._refresh_extraction_ui()
         self._refresh_plathynes_ui()
+        if not hasattr(self, "_tab_suggestions"):
+            self._creer_onglet_suggestions()
+
+    def _creer_onglet_suggestions(self):
+        try:
+            from suggestions_brique import OngletSuggestions, poste_administrateur
+        except ImportError:
+            return
+        dossier = self.config_data.get("suggestions_dossier", "")
+        admin_postes = self.config_data.get("suggestions_postes_admin", [])
+        self._tab_suggestions = OngletSuggestions(
+            self._notebook,
+            dossier=dossier,
+            fn_initiales=lambda: list(self.config_data.get("suggestions_initiales", [])),
+            poste_admin=poste_administrateur(admin_postes),
+        )
+        self._notebook.add(self._tab_suggestions, text="  Suggestion d'amélioration  ")
 
     def _refresh_config_ui(self):
         phyc = self.config_data.get("phyc", {})

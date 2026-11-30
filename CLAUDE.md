@@ -160,6 +160,20 @@ python -m py_compile modules/extractor.py
 
 ---
 
+## Brique « Suggestions d'amélioration »
+
+Variante **Tkinter / dossier partagé** (voir `Brique_suggestions/LISEZ-MOI.md`).
+- Fichier source : `suggestions_brique.py` (copie locale de la brique commune ; stdlib seule, Python 3.8+).
+- Tests : `tests/test_suggestions_brique.py` (copie locale).
+- Configuration dans `config.json` (clés non sensibles, mais jamais sur le réseau via Robocopy) :
+  - `suggestions_dossier` : chemin UNC du dossier partagé des suggestions (créé automatiquement au premier dépôt).
+  - `suggestions_initiales` : liste de strings des initiales autorisées (20 prévisionnistes SPC MO).
+  - `suggestions_postes_admin` : liste de noms de machine (insensible à la casse) pour modifier/supprimer/changer le statut.
+- Onglet créé une seule fois dans `_load_config()` (après chargement de la config) ; `fn_initiales` lit `config_data` dynamiquement.
+- Suivi de l'agent : `../Suivi_suggestions_OPALE_v2/` (hors dépôt ; `traitees.json` + `plans/`).
+- Agent quotidien : tâche planifiée `suggestions-opale-v2` (13:00 chaque jour).
+- Si la brique commune est mise à jour, copier le nouveau `suggestions_brique.py` ici et dans `tests/`.
+
 ## TODO — prochaine version majeure
 
 - Intégrer l'**API REST PHyC de pySPC 3.1.2** en remplacement du client SOAP/zeep actuel

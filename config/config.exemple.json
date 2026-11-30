@@ -41,5 +41,8 @@
     "prefixe_station": "Y",
     "nb_chiffres_station": 9,
     "prefixe_bnbv": "MO"
-  }
+  },
+  "suggestions_dossier": "\\\\10.11.208.239\\suivi\\Pole_prevision\\40_Modèles Opérationnels\\20_Modeles_Plathynes\\Stand alone - OPALE\\OPALE v2\\suggestions",
+  "suggestions_initiales": ["AB", "EC", "JF", "RG", "MG", "PJL", "CEP", "KP", "AS", "NT", "CZ", "EM", "BB", "CD", "CQ", "DS", "GD", "LV", "NB", "TG"],
+  "suggestions_postes_admin": ["NOM-DE-VOTRE-POSTE"]
 }
