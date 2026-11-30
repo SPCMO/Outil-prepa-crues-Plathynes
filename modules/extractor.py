@@ -150,7 +150,7 @@ def _process_episode(episode, bdi, phyc, ul, lr, nom_station, code_phyc,
                      code_bnbv, base_out, options, log_fn, synthese_out=None):
     date_debut = episode["date_debut"]
     date_fin = episode["date_fin"]
-    date_tag = date_debut.strftime("%d_%m_%Y")
+    date_tag = date_debut.strftime("%Y_%m_%d")
 
     errs = []
     synthese = {}  # {type: {ok, n, lacunes}}
