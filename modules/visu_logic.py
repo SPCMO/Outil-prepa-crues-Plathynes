@@ -79,7 +79,10 @@ def build_episode_list(debits_dir, hu_dir, pluies_dir, bv_dir):
     def _parse_key(key):
         parts = key.split("_")
         try:
-            dt = datetime.strptime(f"{parts[0]}/{parts[1]}/{parts[2]}", "%d/%m/%Y")
+            if len(parts) >= 3 and len(parts[0]) == 4:
+                dt = datetime.strptime(f"{parts[0]}/{parts[1]}/{parts[2]}", "%Y/%m/%d")
+            else:
+                dt = datetime.strptime(f"{parts[0]}/{parts[1]}/{parts[2]}", "%d/%m/%Y")
             station = " ".join(parts[3:]) if len(parts) > 3 else ""
             return dt, f"{dt.strftime('%d/%m/%Y')} — {station}"
         except (ValueError, IndexError):
@@ -95,9 +98,13 @@ def build_episode_list(debits_dir, hu_dir, pluies_dir, bv_dir):
                         "p_path": None, "p_liq_path": None, "pant_path": None}
         return eps[key]
 
-    # Scan Debits/ — fichiers Q (m³/s) ou H (m)
-    if os.path.isdir(debits_dir):
-        for fname in os.listdir(debits_dir):
+    # Scan Debits/ et Hauteurs/ — fichiers Q (m³/s) ou H (m)
+    parent_dir = os.path.dirname(debits_dir)
+    hauteurs_dir = os.path.join(parent_dir, "Hauteurs")
+    for scan_dir in [debits_dir, hauteurs_dir]:
+        if not os.path.isdir(scan_dir):
+            continue
+        for fname in os.listdir(scan_dir):
             if not fname.endswith(".txt"):
                 continue
             if fname.startswith("Q-Ep_"):
@@ -108,7 +115,7 @@ def build_episode_list(debits_dir, hu_dir, pluies_dir, bv_dir):
                 continue
             key = fname[len(prefix):-4]
             ep  = _get_ep(key)
-            ep["q_path"]   = os.path.join(debits_dir, fname)
+            ep["q_path"]   = os.path.join(scan_dir, fname)
             ep["grandeur"] = grandeur
             hu_fname = fname.replace(f"{grandeur}-Ep_", "HU-Ep_").replace(".txt", ".csv")
             hu_path  = os.path.join(hu_dir, hu_fname)

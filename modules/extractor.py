@@ -291,7 +291,7 @@ def _process_episode(episode, bdi, phyc, ul, lr, nom_station, code_phyc,
     if options.get("debits") and phyc and code_phyc:
         pdt_q = options.get("pdt_debits", 15)
         grandeur = options.get("grandeur", "Q")
-        debits_dir = os.path.join(base_out, nom_station, "Debits")
+        debits_dir = os.path.join(base_out, nom_station, "Hauteurs" if grandeur == "H" else "Debits")
         os.makedirs(debits_dir, exist_ok=True)
         filename = os.path.join(debits_dir, f"{grandeur}-Ep_{date_tag}_{nom_station}.txt")
         log_fn(f"\n[PHyC] grandeur={grandeur}, code={code_phyc}, pdt={pdt_q}mn -> {filename}")

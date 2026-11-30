@@ -1388,9 +1388,15 @@ MARGE_M = 5000   # ← marge en mètres autour de chaque bassin (défaut : 5 km)
   <p>Le numéro de version figure dans le titre de la fenêtre. À chaque changement de comportement, une entrée est ajoutée ici, en tête (la plus récente d'abord). Au démarrage, un bandeau prévient si une version plus récente est déployée sur le réseau ; ce contrôle est informatif et ne bloque jamais l'outil.</p>
 
   <div class="change-entry">
+    <span class="tag-version">v2.4</span><span class="change-tag ct-fix">Correctif</span>
+    <strong>Dossier de sortie <code>Hauteurs/</code> pour les extractions en H</strong>
+    <p>Quand la grandeur extraite est H, les fichiers sont désormais placés dans un sous-dossier <code>Hauteurs/</code> (au lieu de <code>Debits/</code>). Le dossier <code>Debits/</code> reste utilisé pour Q. L'onglet Analyse et la visualisation détectent automatiquement les deux dossiers, y compris les fichiers anciens au format <code>JJ_MM_AAAA</code>.</p>
+  </div>
+
+  <div class="change-entry">
     <span class="tag-version">v2.3</span><span class="change-tag ct-fix">Correctif</span>
     <strong>Nommage des fichiers extraits en AAAA_MM_JJ</strong>
-    <p>Le préfixe de date des fichiers extraits (débits, pluies, HU…) passe de <code>JJ_MM_AAAA</code> à <code>AAAA_MM_JJ</code> pour un tri alphanumérique naturel dans l'explorateur Windows. Le dossier de sortie reste <code>Debits/</code> quelle que soit la grandeur extraite (Q ou H).</p>
+    <p>Le préfixe de date des fichiers extraits (débits, pluies, HU…) passe de <code>JJ_MM_AAAA</code> à <code>AAAA_MM_JJ</code> pour un tri alphanumérique naturel dans l'explorateur Windows.</p>
   </div>
 
   <div class="change-entry">

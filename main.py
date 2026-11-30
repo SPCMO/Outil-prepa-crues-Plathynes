@@ -53,7 +53,7 @@ TITRE = "OP₂ALE — Outil pour Plathynes de Préparation et d'Analyse pour le 
 # « Historique des évolutions » d'aide_v2.html ET dans VERSION.json (voir Git-Claude IA/CLAUDE.md).
 # Comparé au démarrage au VERSION.json publié à côté de la copie réseau (voir modules/verif_version.py) :
 # purement informatif, jamais bloquant si le partage est inaccessible.
-VERSION = "2.3"
+VERSION = "2.4"
 VERSION_MANIFESTE_RESEAU = (
     r"\\10.11.208.239\suivi\Pole_prevision\40_Modèles Opérationnels\20_Modeles_Plathynes"
     r"\Stand alone - OPALE\OPALE v2\VERSION.json"
@@ -3519,24 +3519,28 @@ class App(tk.Tk):
     def _refresh_analyse(self):
         if not HAS_MPL:
             return
-        debits_dir, hu_dir, pluies_dir, bv_dir = self._get_out_dirs()
+        grandeur = self.config_data.get("extraction", {}).get("grandeur", "Q")
+        debits_dir, hu_dir, pluies_dir, bv_dir = self._get_out_dirs(grandeur)
+        sous_dossier = "Hauteurs" if grandeur == "H" else "Debits"
 
         # Diagnostic précoce pour message d'erreur explicite
         raison_vide = None
-        if not os.path.isdir(debits_dir):
+        _sibling = os.path.join(os.path.dirname(debits_dir),
+                                "Debits" if grandeur == "H" else "Hauteurs")
+        if not os.path.isdir(debits_dir) and not os.path.isdir(_sibling):
             raison_vide = (
-                "Aucun dossier de débits trouvé.\n\n"
-                "Cochez « Débits (Q) » lors de l'extraction\n"
+                f"Aucun dossier « {sous_dossier} » trouvé.\n\n"
+                "Cochez « Débits / Hauteurs » lors de l'extraction\n"
                 "pour alimenter cet onglet."
             )
-        else:
+        elif os.path.isdir(debits_dir):
+            prefix = f"{grandeur}-Ep_"
             q_files = [f for f in os.listdir(debits_dir)
-                       if (f.startswith("Q-Ep_") or f.startswith("H-Ep_"))
-                       and f.endswith(".txt")]
+                       if f.startswith(prefix) and f.endswith(".txt")]
             if not q_files:
                 raison_vide = (
-                    "Aucun fichier de débits (Q-Ep_*.txt) dans le dossier de sortie.\n\n"
-                    "Cochez « Débits (Q) » lors de l'extraction\n"
+                    f"Aucun fichier {grandeur}-Ep_*.txt dans le dossier de sortie.\n\n"
+                    "Cochez « Débits / Hauteurs » lors de l'extraction\n"
                     "pour alimenter cet onglet."
                 )
 
@@ -3550,66 +3554,80 @@ class App(tk.Tk):
     def _collect_analyse_data(self, debits_dir, hu_dir, bv_dir):
         """Lit les CSV de chaque épisode et retourne la liste des métriques."""
         episodes = []
-        if not os.path.isdir(debits_dir):
-            return episodes
+        # Scanner debits_dir ET le dossier frère (Debits↔Hauteurs) pour rétro-compat
+        dirs_to_scan = [debits_dir]
+        _sibling = os.path.join(os.path.dirname(debits_dir),
+                                "Debits" if os.path.basename(debits_dir) == "Hauteurs" else "Hauteurs")
+        if _sibling != debits_dir and os.path.isdir(_sibling):
+            dirs_to_scan.append(_sibling)
 
-        for fname in sorted(os.listdir(debits_dir)):
-            # Accepte Q-Ep_*.txt et H-Ep_*.txt
-            if not (fname.endswith(".txt") and
-                    (fname.startswith("Q-Ep_") or fname.startswith("H-Ep_"))):
+        seen = set()
+        for scan_dir in dirs_to_scan:
+            if not os.path.isdir(scan_dir):
                 continue
-            prefix  = "Q-Ep_" if fname.startswith("Q-Ep_") else "H-Ep_"
-            base    = fname[len(prefix):-4]   # DD_MM_YYYY_Station
-            parts   = base.split("_")
-            label   = base
-            if len(parts) >= 3:
-                try:
-                    dt = datetime.strptime(f"{parts[0]}/{parts[1]}/{parts[2]}", "%d/%m/%Y")
-                    label = dt.strftime("%d/%m/%Y")
-                except ValueError:
-                    pass
+            for fname in sorted(os.listdir(scan_dir)):
+                # Accepte Q-Ep_*.txt et H-Ep_*.txt
+                if not (fname.endswith(".txt") and
+                        (fname.startswith("Q-Ep_") or fname.startswith("H-Ep_"))):
+                    continue
+                if fname in seen:
+                    continue
+                seen.add(fname)
+                prefix  = "Q-Ep_" if fname.startswith("Q-Ep_") else "H-Ep_"
+                base    = fname[len(prefix):-4]
+                parts   = base.split("_")
+                label   = base
+                if len(parts) >= 3:
+                    try:
+                        if len(parts[0]) == 4:  # format AAAA_MM_JJ
+                            dt = datetime.strptime(f"{parts[0]}/{parts[1]}/{parts[2]}", "%Y/%m/%d")
+                        else:                    # format DD_MM_AAAA (ancien)
+                            dt = datetime.strptime(f"{parts[0]}/{parts[1]}/{parts[2]}", "%d/%m/%Y")
+                        label = dt.strftime("%d/%m/%Y")
+                    except ValueError:
+                        pass
 
-            q_path  = os.path.join(debits_dir, fname)
-            hu_path = os.path.join(hu_dir, fname.replace(prefix, "HU-Ep_").replace(".txt", ".csv"))
-            p_path  = os.path.join(bv_dir, fname.replace(prefix, "AntJ1_BV-Ep_").replace(".txt", ".csv"))
+                q_path  = os.path.join(scan_dir, fname)
+                hu_path = os.path.join(hu_dir, fname.replace(prefix, "HU-Ep_").replace(".txt", ".csv"))
+                p_path  = os.path.join(bv_dir, fname.replace(prefix, "AntJ1_BV-Ep_").replace(".txt", ".csv"))
 
-            def read_col(path, col=1, has_header=True):
-                vals = []
-                try:
-                    with open(path, encoding="utf-8") as f:
-                        r = csv.reader(f, delimiter=";")
-                        if has_header:
-                            next(r, None)
-                        for row in r:
-                            if len(row) > col:
-                                try:
-                                    vals.append(float(row[col].strip()))
-                                except ValueError:
-                                    pass
-                except Exception:
-                    pass
-                return vals
+                def read_col(path, col=1, has_header=True):
+                    vals = []
+                    try:
+                        with open(path, encoding="utf-8") as f:
+                            r = csv.reader(f, delimiter=";")
+                            if has_header:
+                                next(r, None)
+                            for row in r:
+                                if len(row) > col:
+                                    try:
+                                        vals.append(float(row[col].strip()))
+                                    except ValueError:
+                                        pass
+                    except Exception:
+                        pass
+                    return vals
 
-            q_vals  = read_col(q_path,  col=1, has_header=False)
-            hu_vals = read_col(hu_path, col=1, has_header=True)
-            p_vals  = read_col(p_path,  col=1, has_header=True)
+                q_vals  = read_col(q_path,  col=1, has_header=False)
+                hu_vals = read_col(hu_path, col=1, has_header=True)
+                p_vals  = read_col(p_path,  col=1, has_header=True)
 
-            if not q_vals:
-                continue
+                if not q_vals:
+                    continue
 
-            q_max     = max(q_vals)
-            hu_debut  = hu_vals[0]  if hu_vals  else None
-            p_cumul   = sum(p_vals) if p_vals   else None
-            p_max_int = max(p_vals) if p_vals   else None
+                q_max     = max(q_vals)
+                hu_debut  = hu_vals[0]  if hu_vals  else None
+                p_cumul   = sum(p_vals) if p_vals   else None
+                p_max_int = max(p_vals) if p_vals   else None
 
-            episodes.append({
-                "label":    label,
-                "q_max":    q_max,
-                "hu_debut": hu_debut,
-                "p_cumul":  p_cumul,
-                "p_int":    p_max_int,
-                "vig":      self._vig_label_from_val(q_max),
-            })
+                episodes.append({
+                    "label":    label,
+                    "q_max":    q_max,
+                    "hu_debut": hu_debut,
+                    "p_cumul":  p_cumul,
+                    "p_int":    p_max_int,
+                    "vig":      self._vig_label_from_val(q_max),
+                })
         return episodes
 
     def _plot_analyse(self, episodes, raison_vide=None):
@@ -3964,7 +3982,7 @@ class App(tk.Tk):
                      self.config_data.get("seuils", {}))
         nom_station = self.config_data.get("station", {}).get("nom_station", "") or \
                       self.config_data.get("station", {}).get("code_site", "")
-        debits_dir, _, _, _ = self._get_out_dirs()
+        debits_dir, _, _, _ = self._get_out_dirs(grandeur)
         date_tag = ep["date_debut"].strftime("%Y_%m_%d")
         q_file = os.path.join(debits_dir, f"{grandeur}-Ep_{date_tag}_{nom_station}.txt")
 
@@ -4244,22 +4262,28 @@ class App(tk.Tk):
         html_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "aide_v2.html")
         webbrowser.open(f"file:///{html_path.replace(os.sep, '/')}")
 
-    def _get_out_dirs(self):
+    def _get_out_dirs(self, grandeur=None):
         """Retourne (debits_dir, hu_dir, pluies_dir, bv_dir) selon la config courante.
 
-        Utilise la nouvelle structure {nom}/Debits|HU|Pluies|Pluies temps moy BV…/ si elle
-        existe, sinon replie sur l'ancienne structure plate pour la rétro-compatibilité.
+        Utilise la nouvelle structure {nom}/Debits|Hauteurs|HU|Pluies|…/ si elle existe,
+        sinon replie sur l'ancienne structure plate (rétro-compatibilité).
+        grandeur : "Q" → sous-dossier "Debits", "H" → "Hauteurs".
+        Si None, lu depuis config extraction.grandeur (défaut "Q").
         """
+        if grandeur is None:
+            grandeur = self.config_data.get("extraction", {}).get("grandeur", "Q")
         base = self.config_data.get("output_dir", "./sorties")
         nom  = sanitize_nom(
             self.config_data.get("station", {}).get("nom_station", "")
             or self.config_data.get("station", {}).get("code_site", "")
             or "station"
         )
-        new_debits = os.path.join(base, nom, "Debits")
-        if os.path.isdir(new_debits):
+        sous_dossier = "Hauteurs" if grandeur == "H" else "Debits"
+        new_debits   = os.path.join(base, nom, "Debits")
+        new_hauteurs = os.path.join(base, nom, "Hauteurs")
+        if os.path.isdir(new_debits) or os.path.isdir(new_hauteurs):
             root = os.path.join(base, nom)
-            return (os.path.join(root, "Debits"),
+            return (os.path.join(root, sous_dossier),
                     os.path.join(root, "HU"),
                     os.path.join(root, "Pluies"),
                     os.path.join(root, "Pluies temps moy BV pour graph"))
