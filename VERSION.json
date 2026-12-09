@@ -1,6 +1,7 @@
 {
-  "version": "2.6",
+  "version": "2.7",
   "changelog": [
+    {"version": "2.7", "resume": "Correctif : la récupération des seuils PHyC utilise désormais les identifiants saisis dans l'interface (comme la récupération du libellé station), évitant l'erreur « session valide » en cas de divergence avec config.json."},
     {"version": "2.6", "resume": "Correctif brique Suggestions : CLI agent (3 arguments, pas 4) et rafraîchissement uniquement quand l'onglet est affiché."},
     {"version": "2.5", "resume": "Nouveauté : onglet Suggestion d'amélioration (dernier onglet) ; dépôt d'idées par initiales, stockage dossier partagé réseau, agent quotidien."},
     {"version": "2.4", "resume": "Correctif : dossier Hauteurs/ pour les extractions H (Debits/ pour Q) ; visualisation et analyse rétro-compatibles avec l'ancien format JJ_MM_AAAA."},

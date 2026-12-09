@@ -53,7 +53,7 @@ TITRE = "OP₂ALE — Outil pour Plathynes de Préparation et d'Analyse pour le 
 # « Historique des évolutions » d'aide_v2.html ET dans VERSION.json (voir Git-Claude IA/CLAUDE.md).
 # Comparé au démarrage au VERSION.json publié à côté de la copie réseau (voir modules/verif_version.py) :
 # purement informatif, jamais bloquant si le partage est inaccessible.
-VERSION = "2.6"
+VERSION = "2.7"
 VERSION_MANIFESTE_RESEAU = (
     r"\\10.11.208.239\suivi\Pole_prevision\40_Modèles Opérationnels\20_Modeles_Plathynes"
     r"\Stand alone - OPALE\OPALE v2\VERSION.json"
@@ -4451,14 +4451,15 @@ class App(tk.Tk):
             return
         # Toujours passer le code SITE (8 car.) pour obtenir H et Q en un seul appel.
         code_site = code_station[:8]
-        phyc_cfg = self.config_data.get("phyc", {})
+        url        = self.var_phyc_url.get().strip()
+        idcontact  = self.var_phyc_id.get().strip()
+        motdepasse = self.var_phyc_pwd.get()
         self.var_seuil_status.set("Connexion PHyC en cours...")
 
         def _worker():
             try:
-                phyc = PhycClient(wsdl_url=phyc_cfg.get("url", ""))
-                phyc.login(phyc_cfg.get("idcontact", ""),
-                           phyc_cfg.get("motdepasse", ""))
+                phyc = PhycClient(wsdl_url=url)
+                phyc.login(idcontact, motdepasse)
                 seuils = phyc.get_seuils_vigilance(code_site)
                 phyc.logout()
                 self.after(0, lambda s=seuils: self._fill_seuils(s))
