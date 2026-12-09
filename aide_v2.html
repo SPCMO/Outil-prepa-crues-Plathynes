@@ -1401,6 +1401,12 @@ MARGE_M = 5000   # ← marge en mètres autour de chaque bassin (défaut : 5 km)
   <p>Le numéro de version figure dans le titre de la fenêtre. À chaque changement de comportement, une entrée est ajoutée ici, en tête (la plus récente d'abord). Au démarrage, un bandeau prévient si une version plus récente est déployée sur le réseau ; ce contrôle est informatif et ne bloque jamais l'outil.</p>
 
   <div class="change-entry">
+    <span class="tag-version">v2.8</span><span class="change-tag ct-feat">Nouveauté</span>
+    <strong>Migration automatique des clés de configuration</strong>
+    <p>Au démarrage, OPALE compare désormais votre <code>config.json</code> avec le modèle <code>config.exemple.json</code>. Toute clé absente est ajoutée automatiquement avec sa valeur par défaut (merge non destructif : vos valeurs existantes ne sont jamais modifiées). Une fenêtre d'information liste les clés ajoutées. Le fichier est sauvegardé automatiquement. Fini les listes déroulantes vides ou les onglets sans données après une mise à jour de l'outil.</p>
+  </div>
+
+  <div class="change-entry">
     <span class="tag-version">v2.7</span><span class="change-tag ct-fix">Correctif</span>
     <strong>Correctif : récupération des seuils PHyC utilise les identifiants de l'interface</strong>
     <p>La récupération des seuils de vigilance lisait les identifiants PHyC depuis <code>config.json</code> alors que la récupération du libellé station les lisait depuis les champs de l'interface. En cas de divergence (identifiants modifiés à l'écran sans sauvegarde), les seuils échouaient avec « session valide » même si la station réussissait. Les deux opérations utilisent désormais les champs affichés.</p>

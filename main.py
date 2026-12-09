@@ -14,7 +14,7 @@ from tkinter import filedialog, messagebox, scrolledtext, ttk
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from modules.config_manager import load_config, save_config
+from modules.config_manager import load_config, save_config, get_merge_log
 from modules.csv_loader import load_episodes
 from modules.extractor import run_extraction, ExtractionError
 from modules.phyc_client import PhycClient, PhycAuthError
@@ -53,7 +53,7 @@ TITRE = "OP₂ALE — Outil pour Plathynes de Préparation et d'Analyse pour le 
 # « Historique des évolutions » d'aide_v2.html ET dans VERSION.json (voir Git-Claude IA/CLAUDE.md).
 # Comparé au démarrage au VERSION.json publié à côté de la copie réseau (voir modules/verif_version.py) :
 # purement informatif, jamais bloquant si le partage est inaccessible.
-VERSION = "2.7"
+VERSION = "2.8"
 VERSION_MANIFESTE_RESEAU = (
     r"\\10.11.208.239\suivi\Pole_prevision\40_Modèles Opérationnels\20_Modeles_Plathynes"
     r"\Stand alone - OPALE\OPALE v2\VERSION.json"
@@ -4106,6 +4106,17 @@ class App(tk.Tk):
         self._refresh_plathynes_ui()
         if not hasattr(self, "_tab_suggestions"):
             self._creer_onglet_suggestions()
+        merge_log = get_merge_log()
+        if merge_log:
+            import tkinter.messagebox as mb
+            mb.showinfo(
+                "Configuration mise à jour",
+                "Des clés absentes ont été ajoutées à votre config.json"
+                " depuis le modèle (config.exemple.json) :\n\n"
+                + "\n".join(merge_log)
+                + "\n\nLes valeurs par défaut ont été insérées."
+                " Vérifiez et corrigez-les si nécessaire dans l'onglet Configuration.",
+            )
 
     def _creer_onglet_suggestions(self):
         try:

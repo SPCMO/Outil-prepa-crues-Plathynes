@@ -1,6 +1,7 @@
 {
-  "version": "2.7",
+  "version": "2.8",
   "changelog": [
+    {"version": "2.8", "resume": "Nouveauté : migration automatique des clés de config au démarrage (merge non destructif depuis config.exemple.json, messagebox si clés ajoutées)."},
     {"version": "2.7", "resume": "Correctif : la récupération des seuils PHyC utilise désormais les identifiants saisis dans l'interface (comme la récupération du libellé station), évitant l'erreur « session valide » en cas de divergence avec config.json."},
     {"version": "2.6", "resume": "Correctif brique Suggestions : CLI agent (3 arguments, pas 4) et rafraîchissement uniquement quand l'onglet est affiché."},
     {"version": "2.5", "resume": "Nouveauté : onglet Suggestion d'amélioration (dernier onglet) ; dépôt d'idées par initiales, stockage dossier partagé réseau, agent quotidien."},
